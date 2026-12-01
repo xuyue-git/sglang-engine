@@ -2,7 +2,8 @@
   {
     "source": "csrc/attention/attention_headwise_kernels.cu",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/attention_headwise_kernels.cu",
-    "sha256": "62199939e853d15764e7ac97a88d7ebdc31ce651d42898d61e93fcbb084b2e93"
+    "sha256": "62199939e853d15764e7ac97a88d7ebdc31ce651d42898d61e93fcbb084b2e93",
+    "changed": "the decode kernel's block-table stride per sequence: num_kv_heads rows (block_tables.size(1)), not num_heads (the query heads); the same for MHA"
   },
   {
     "source": "csrc/attention/attention_dtypes.h",

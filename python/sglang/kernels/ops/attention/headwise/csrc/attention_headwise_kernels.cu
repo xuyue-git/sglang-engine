@@ -42,13 +42,14 @@ __global__ void single_query_cached_kv_headwise_attention_kernel(
   const scalar_t* __restrict__ v_cache,   // [num_blocks*num_kv_heads, head_size, block_size]
   const int* __restrict__ head_mapping,   // [num_heads]
   const float scale,
-  const int* __restrict__ block_tables,   // [num_seqs, num_heads, max_num_blocks_per_seq]
+  const int* __restrict__ block_tables,   // [num_seqs, num_kv_heads, max_num_blocks_per_seq]
   const int* __restrict__ context_lens,   // [num_seqs]
   const int max_num_blocks_per_seq,
   const float* __restrict__ alibi_slopes, // [num_heads]
   const int q_stride,
   const int kv_block_stride,
-  const int kv_head_stride) {
+  const int kv_head_stride,
+  const int num_kv_heads) {               // block_tables.size(1)
   constexpr int THREAD_GROUP_SIZE = MAX(WARP_SIZE / BLOCK_SIZE, 1);
   constexpr int NUM_THREAD_GROUPS = NUM_THREADS / THREAD_GROUP_SIZE; // Note: This assumes THREAD_GROUP_SIZE divides NUM_THREADS
   assert(NUM_THREADS % THREAD_GROUP_SIZE == 0);
@@ -106,7 +107,9 @@ __global__ void single_query_cached_kv_headwise_attention_kernel(
   constexpr int x = 16 / sizeof(scalar_t);
   float qk_max = -FLT_MAX;
 
-  const int* block_table = block_tables + seq_idx * num_heads * max_num_blocks_per_seq + kv_head_idx * max_num_blocks_per_seq;
+  // A sequence has one block-table row per KV head. MuxServe-vLLM strode over num_heads rows (the
+  // query heads): the same count for MHA, but with GQA a sequence read another one's rows.
+  const int* block_table = block_tables + seq_idx * num_kv_heads * max_num_blocks_per_seq + kv_head_idx * max_num_blocks_per_seq;
   const int context_len = context_lens[seq_idx];
   const int num_blocks = (context_len + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
@@ -320,7 +323,8 @@ __global__ void single_query_cached_kv_headwise_attention_kernel(
     alibi_slopes_ptr,                                                                         \
     q_stride,                                                                                 \
     kv_block_stride,                                                                          \
-    kv_head_stride);
+    kv_head_stride,                                                                           \
+    num_kv_heads);
 
 // TODO(woosuk): Tune NUM_THREADS.
 template<
@@ -342,6 +346,7 @@ void single_query_cached_kv_headwise_attention_launcher(
   int num_heads = query.size(1);
   int head_size = query.size(2);
   int max_num_blocks_per_seq = block_tables.size(2);
+  int num_kv_heads = block_tables.size(1);
   int q_stride = query.stride(0);
 
   int kv_head_stride = key_cache.stride(0);
@@ -466,7 +471,7 @@ void single_query_cached_kv_headwise_attention(
   torch::Tensor& value_cache,     // [num_blocks*num_heads, head_size, block_size]
   torch::Tensor& head_mapping,    // [num_heads]
   float scale,
-  torch::Tensor& block_tables,    // [num_seqs, num_heads, max_num_blocks_per_seq]
+  torch::Tensor& block_tables,    // [num_seqs, num_kv_heads, max_num_blocks_per_seq]
   torch::Tensor& context_lens,    // [num_seqs]
   int block_size,
   int max_context_len,

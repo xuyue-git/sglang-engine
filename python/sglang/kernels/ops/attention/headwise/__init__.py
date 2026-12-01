@@ -12,9 +12,13 @@ that layout. These two ops do, with MuxServe-vLLM's arguments:
             head_mapping, scale, block_tables, context_lens, block_size,
             max_context_len, alibi_slopes)
         decode attention of one query token per sequence over its head-wise blocks
+        (block_tables: one row of blocks per sequence and KV head)
 
-``csrc/`` holds the sources: MuxServe-vLLM's files unchanged (SOURCE_MANIFEST.json gives
-each one's origin and sha256; LICENSE is vLLM's Apache-2.0) and the Python bindings. As
+``csrc/`` holds the sources: MuxServe-vLLM's files (SOURCE_MANIFEST.json gives each one's
+origin and sha256; LICENSE is vLLM's Apache-2.0), unchanged but for one fix in
+attention_headwise_kernels.cu, and the Python bindings. The fix: the decode kernel strode
+over a sequence's block-table rows by the query head count; the rows are per KV head, the
+same count only without GQA, so a GQA model's sequences read each other's blocks. As
 MuxServe-vLLM's install compiles its kernels, they are compiled ahead of time, once, into
 the extension ``_C`` next to this file:
 
