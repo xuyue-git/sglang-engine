@@ -1145,31 +1145,9 @@ class GemmaRMSNorm(BaseFusedOp):
                 )
             return rocm_triton_gemma_rmsnorm(x, self.weight.data, self.variance_epsilon)
 
-        if not _has_fused_rms_norm:
-            return self.forward_native(x, residual, post_residual_addition)
-
-        if _use_aiter:
-            # AITER's ROCm rmsnorm2d_fwd has the same dtype requirement here;
-            # keep Gemma RMSNorm on native torch math for correctness.
-            return self.forward_native(x, residual, post_residual_addition)
-        else:
-            w = self.gemma_weight
-            # Kernel API: rms_norm(out, input, weight, eps) -> None (in-place)
-            #           fused_add_rms_norm(out, input, residual_out, residual, weight, eps)
-            if not x.is_contiguous():
-                x = x.contiguous()
-            if residual is not None:
-                out = torch.empty_like(x)
-                residual_out = torch.empty_like(x)
-                if post_residual_addition is not None:
-                    residual = residual + post_residual_addition
-                fused_add_rms_norm(
-                    out, x, residual_out, residual, w, self.variance_epsilon
-                )
-                return out, residual_out
-            out = torch.empty_like(x)
-            rms_norm(out, x, w, self.variance_epsilon)
-            return out
+        # AITER's ROCm rmsnorm2d_fwd has the same dtype requirement here;
+        # keep Gemma RMSNorm on native torch math for correctness.
+        return self.forward_native(x, residual, post_residual_addition)
 
     def forward_cpu(
         self,
