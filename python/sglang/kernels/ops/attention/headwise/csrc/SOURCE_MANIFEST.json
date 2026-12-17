@@ -2,42 +2,42 @@
   {
     "source": "csrc/attention/attention_headwise_kernels.cu",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/attention_headwise_kernels.cu",
-    "sha256": "62199939e853d15764e7ac97a88d7ebdc31ce651d42898d61e93fcbb084b2e93",
+    "sha256": "84885cfbb2ff6e60364a243f1d8366e3d27b568b0f7c0cc2c1c2f448f431d279",
     "changed": "the decode kernel's block-table stride per sequence: num_kv_heads rows (block_tables.size(1)), not num_heads (the query heads); the same for MHA"
   },
   {
     "source": "csrc/attention/attention_dtypes.h",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/attention_dtypes.h",
-    "sha256": "d36d43d10eba970efb920117c98368f3bd1195161d71005225ca4d674d83408a"
+    "sha256": "5a76ae701ef4f9cfab62d749a9ea09b00314a27372b8c5b38d61761accd42d86"
   },
   {
     "source": "csrc/attention/attention_generic.cuh",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/attention_generic.cuh",
-    "sha256": "67720718c0fa85ccca1bb648141847e261a0f0b0845698be94d59c5f616ea5c7"
+    "sha256": "806280f861568e3c50b86570fddca90ecf6c9d2689014a91c22185fdda0a8d37"
   },
   {
     "source": "csrc/attention/attention_utils.cuh",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/attention_utils.cuh",
-    "sha256": "e17072cf04215572685dae92a4aaaed259c4d31a7924ade61474fcdf54821723"
+    "sha256": "c192be1159c84d38d721b870b27769dde4cb8157460026753d4d9af0ec9b8ccc"
   },
   {
     "source": "csrc/attention/dtype_bfloat16.cuh",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/dtype_bfloat16.cuh",
-    "sha256": "1525b0b402aa47ffc4d24e8e7d9acd9caf728dbeb127bfc747dbe111250962d9"
+    "sha256": "a691b8f2710c73a29f1c19509db7d9c01d9837a85a7fc678ee8bd7dd13c03a65"
   },
   {
     "source": "csrc/attention/dtype_float16.cuh",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/dtype_float16.cuh",
-    "sha256": "607e2ce5e12a207032f082ebc125375bda0e015f7488ba0f05adc9e7b6999eeb"
+    "sha256": "cb80acea959eb78d4d4c00136095ec0e5e98e07610eda498501341bf748010df"
   },
   {
     "source": "csrc/attention/dtype_float32.cuh",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/dtype_float32.cuh",
-    "sha256": "aaca31e08fc49696c8322835bc67da5a81312b4ff20bb8b3ac39e07f75909e6a"
+    "sha256": "ec023b2be70b591df261226b8b38066f245e4b388d04e70f949d7233dad63834"
   },
   {
     "source": "csrc/dispatch_utils.h",
     "destination": "python/sglang/kernels/ops/attention/headwise/csrc/dispatch_utils.h",
-    "sha256": "41d3243b5218afa4e9614824300fff28b4e1282be4c4f7576847730073408dc4"
+    "sha256": "e321653ff2a3bddbff61b3383f404d3a5a72506cbdc0951cd4703f2c30451b92"
   }
 ]
